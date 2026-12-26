@@ -74,8 +74,18 @@ async function normalizeFile(raw: any): Promise<TrainingFile> {
   let fileSize = null;
   let fileExt = null;
   let mimeType = null;
+  let hasUpload = false;
 
-  if (acf.external_url) {
+  const file = raw.atl_file; // Name, type and size from the ATL Training Protection plugin.
+  if (acf.uploaded_file) hasUpload = true;
+
+  if (file) {
+    fileName = file.name;
+    fileSize = file.size;
+    fileExt = file.ext;
+    mimeType = file.mime;
+    fileUrl = file.name;
+  } else if (acf.external_url && !hasUpload) {
     fileUrl = acf.external_url;
     fileName = 'External Link';
   } else if (acf.uploaded_file) {
@@ -125,7 +135,8 @@ async function normalizeFile(raw: any): Promise<TrainingFile> {
     displayOrder: parseInt(acf.display_order, 10) || 9999,
     relatedProducts: Array.isArray(acf.related_product) ? acf.related_product : (acf.related_product ? [acf.related_product] : []),
     date: raw.date,
-    fileUrl,
+    // Uploaded files open through the portal, which checks the login each time. Their WordPress address is never shown.
+    fileUrl: hasUpload ? (fileUrl ? `/engineer/file/${raw.id}` : null) : fileUrl,
     fileName,
     fileSize,
     fileExt,

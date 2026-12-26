@@ -76,10 +76,9 @@ export function FileRow({ file }: FileRowProps) {
             {isVideo ? 'Watch' : 'Open'}
           </a>
         )}
-        {file.fileUrl && !isVideo && !file.fileUrl.match(/(youtube\.com|vimeo\.com|youtu\.be)/i) && (
+        {file.fileUrl?.startsWith('/engineer/file/') && !isVideo && (
           <a
-            href={file.fileUrl}
-            download
+            href={`${file.fileUrl}?download=1`}
             className="px-4 py-1.5 text-sm font-medium text-zinc-700 bg-zinc-100 hover:bg-zinc-200 rounded-full transition-colors"
           >
             Download
