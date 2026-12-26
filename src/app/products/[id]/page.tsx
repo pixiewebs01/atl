@@ -16,6 +16,23 @@ function extractSpecs(metaData: any[] = []) {
   return specMeta ? specMeta.value : null;
 }
 
+/** A published product, or null. The store key can also read drafts and private products, so check here. */
+async function getPublishedProduct(id: string): Promise<any | null> {
+  const product = await fetchWooCommerce(`products/${id}`);
+  return product?.status === "publish" ? product : null;
+}
+
+/**
+ * Only what the page shows. Whatever is passed to ProductDetailClient can be read in the page source,
+ * so WooCommerce's other fields stay on the server, and so do prices that are given on request.
+ */
+function forPage(p: any, hidePrice: boolean) {
+  return {
+    ...(!hidePrice && { price: p.price, regular_price: p.regular_price, price_html: p.price_html }),
+    technical_specifications: extractSpecs(p.meta_data),
+  };
+}
+
 async function getRelatedProducts(product: any): Promise<RelatedProduct[]> {
   const category = product.categories?.[0];
   if (!category?.id) return [];
@@ -66,7 +83,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   if (!/^\d+$/.test(id)) return {};
   // Same request as the page below, so it's only made once.
-  const product = await fetchWooCommerce(`products/${id}`).catch(() => null);
+  const product = await getPublishedProduct(id).catch(() => null);
   if (!product?.name) return {};
   const name = decodeEntities(product.name);
   const category = decodeEntities(product.categories?.[0]?.name);
@@ -81,23 +98,16 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   // Product IDs are numbers. Anything else could steer the request to another WooCommerce endpoint.
   if (!/^\d+$/.test(id)) notFound();
 
-  let wcProduct = null;
+  let product = null;
   try {
-    wcProduct = await fetchWooCommerce(`products/${id}`);
+    product = await getPublishedProduct(id);
   } catch (err) {
     // A missing product is expected (old links); only log real failures.
     if (!String(err).includes("(404)")) console.error("Error fetching product:", err);
   }
 
-  // A missing product answers with a real 404 (see not-found.tsx beside this file).
-  if (!wcProduct || wcProduct.code === "woocommerce_rest_product_invalid_id" || wcProduct.data?.status === 404) {
-    notFound();
-  }
-
-  const product = {
-    ...wcProduct,
-    technical_specifications: extractSpecs(wcProduct.meta_data),
-  };
+  // A missing or unpublished product answers with a real 404 (see not-found.tsx beside this file).
+  if (!product) notFound();
 
   const variationsPromise =
     product.type === "variable" || (product.variations && product.variations.length > 0)
@@ -114,9 +124,11 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     inWeighingScales(product),
   ]);
 
+  const hidePrice = getPriceNote(product.short_description) === "request";
   const variations = (wcVariations as any[]).map((v: any) => ({
-    ...v,
-    technical_specifications: extractSpecs(v.meta_data),
+    ...forPage(v, hidePrice),
+    attributes: (v.attributes ?? []).map((a: any) => ({ name: a.name, option: a.option })),
+    image: v.image?.src ? { src: v.image.src } : null,
   }));
 
   return (
@@ -125,7 +137,18 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       {/* File links in the description are listed under "Brochures & downloads" instead. */}
       <ProductDetailClient
         product={{
-          ...product,
+          ...forPage(product, hidePrice),
+          name: product.name,
+          sku: product.sku,
+          categories: (product.categories ?? []).map((c: any) => ({ name: c.name, slug: c.slug })),
+          brands: (product.brands ?? []).map((b: any) => ({ name: b.name })),
+          attributes: (product.attributes ?? []).map((a: any) => ({
+            id: a.id,
+            name: a.name,
+            variation: a.variation,
+            options: a.options,
+          })),
+          images: (product.images ?? []).map((img: any) => ({ src: img.src })),
           description: stripDescriptionFiles(product.description),
           short_description: stripDescriptionFiles(product.short_description),
         }}
