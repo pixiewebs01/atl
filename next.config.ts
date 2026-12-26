@@ -16,6 +16,14 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  // Portal pages from before the training folders. Staff may still have them bookmarked.
+  async redirects() {
+    return ["/engineer/sales", "/engineer/service", "/engineer/training/:slug*"].map((source) => ({
+      source,
+      destination: "/engineer/dashboard",
+      permanent: false,
+    }));
+  },
 };
 
 export default nextConfig;

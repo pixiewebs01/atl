@@ -37,12 +37,12 @@ export function FileRow({ file }: FileRowProps) {
   const isVideo = file.resourceType === 'video';
 
   return (
-    <div className="flex items-center gap-4 p-4 hover:bg-zinc-50 transition-colors border-b border-zinc-100 last:border-b-0 group">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-3 p-4 hover:bg-zinc-50 sm:flex-nowrap transition-colors border-b border-zinc-100 last:border-b-0 group">
       <div className="shrink-0">
         {getIcon()}
       </div>
       
-      <div className="flex-grow min-w-0">
+      <div className="flex-1 min-w-0">
         <h3 className="font-medium text-zinc-900 truncate pr-4">
           {file.title}
         </h3>
@@ -65,7 +65,8 @@ export function FileRow({ file }: FileRowProps) {
         </div>
       </div>
 
-      <div className="shrink-0 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+      {/* Shown on hover with a mouse, and always on touch screens. On phones they sit under the file's name. */}
+      <div className="flex shrink-0 basis-full items-center gap-2 pl-10 transition-opacity empty:hidden sm:basis-auto sm:pl-0 [@media(hover:hover)]:opacity-0 group-hover:opacity-100 focus-within:opacity-100">
         {file.fileUrl && (
           <a
             href={file.fileUrl}
