@@ -15,8 +15,8 @@ export async function loginAction(formData: FormData) {
   try {
     const response = await authenticateWithWordPress(username, password);
 
-    if (!response.token) {
-      return { error: 'Invalid credentials' };
+    if (!response) {
+      return { error: 'Wrong username or password. Please check them and try again.' };
     }
 
     const cookieStore = await cookies();
@@ -37,9 +37,9 @@ export async function loginAction(formData: FormData) {
     cookieStore.set('wp_user_nicename', response.user_nicename, cookieOptions);
     cookieStore.set('wp_user_display_name', response.user_display_name, cookieOptions);
     
-  } catch (error: any) {
+  } catch (error) {
     console.error('Login error:', error);
-    return { error: error.message || 'An error occurred during login' };
+    return { error: "We couldn't sign you in just now. Please try again in a few minutes." };
   }
   
   redirect('/engineer/dashboard');
