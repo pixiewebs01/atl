@@ -10,7 +10,7 @@ import { BRANCHES, PHONE_DISPLAY, PHONE_NUMBER } from "@/lib/contact";
 export const metadata: Metadata = {
   title: "Branches | Accurate Trade Links",
   description:
-    "Visit an Accurate Trade Links showroom in Thiruvananthapuram, Chalai, Nedumangad, Attingal, Neyyattinkara, Parippally or Kollam for weighing scales, billing and packing machines.",
+    "Visit an Accurate Trade Links showroom in Thiruvananthapuram, Neyyattinkara, Attingal, Nedumangad, Parippally, Kollam or Chalai for weighing scales, billing and packing machines.",
 };
 
 const embed = (lat: number, lng: number) => `https://www.google.com/maps?q=${lat},${lng}&z=16&output=embed`;
@@ -59,6 +59,7 @@ export default function BranchesPage() {
                   <h2 id={`${b.slug}-name`} className="mt-2 font-display text-[clamp(2rem,3.4vw,2.9rem)] leading-[1.05] text-secondary">
                     {b.town}
                   </h2>
+                  <p className="mt-2 font-semibold text-primary">Started in {b.started}</p>
                   {b.place !== b.town && <p className="mt-2 text-lg text-muted-foreground">{b.place}</p>}
 
                   <div className="mt-6 flex flex-wrap gap-3">

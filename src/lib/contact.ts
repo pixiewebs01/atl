@@ -38,14 +38,18 @@ export type Branch = {
   photos: string[];
   /** Shown above the town name. */
   label?: string;
+  /** Year the branch opened, shown as "Started in 2008". */
+  started: number;
   /** CSS object-position for the photos, when the subject isn't centred. */
   focus?: string;
 };
 
+// In order of seniority, oldest first, as the client asked. Keep the order when adding a branch.
 export const BRANCHES: Branch[] = [
   {
     slug: "thiruvananthapuram",
     town: "Thiruvananthapuram",
+    started: 2000,
     label: "Main branch",
     place: ADDRESS,
     phone: "97475 41006",
@@ -57,42 +61,9 @@ export const BRANCHES: Branch[] = [
     focus: "center 70%",
   },
   {
-    slug: "chalai",
-    town: "Chalai",
-    place: "Chalai, Thiruvananthapuram",
-    phone: "97475 41007",
-    tel: "+919747541007",
-    lat: 8.482361793518066,
-    lng: 76.95115661621094,
-    mapsUrl: "https://www.google.com/maps?q=8.482361793518066,76.95115661621094&z=17&hl=en",
-    photos: ["/images/branches/chalai-1.webp"],
-  },
-  {
-    slug: "nedumangad",
-    town: "Nedumangad",
-    place: "Nedumangad",
-    phone: "98477 41007",
-    tel: "+919847741007",
-    lat: 8.6037903,
-    lng: 77.0037231,
-    mapsUrl: "https://maps.app.goo.gl/gx3TrHqkf5urhBN89",
-    photos: ["/images/branches/nedumangad-1.webp"],
-    focus: "center 40%",
-  },
-  {
-    slug: "attingal",
-    town: "Attingal",
-    place: "Attingal",
-    phone: "99474 99600",
-    tel: "+919947499600",
-    lat: 8.6930729,
-    lng: 76.8082439,
-    mapsUrl: "https://maps.app.goo.gl/14Hfg4vTW8M7YQTA7",
-    photos: ["/images/branches/attingal-2.webp", "/images/branches/attingal-1.webp", "/images/branches/attingal-3.webp"],
-  },
-  {
     slug: "neyyattinkara",
     town: "Neyyattinkara",
+    started: 2008,
     place: "Thrass Kada, Vlangamuri, Neyyattinkara 695121",
     phone: "98471 80929",
     tel: "+919847180929",
@@ -106,19 +77,48 @@ export const BRANCHES: Branch[] = [
     ],
   },
   {
+    slug: "attingal",
+    town: "Attingal",
+    started: 2010,
+    place: "Attingal",
+    phone: "99474 99600",
+    tel: "+919947499600",
+    lat: 8.6930729,
+    lng: 76.8082439,
+    mapsUrl: "https://maps.app.goo.gl/14Hfg4vTW8M7YQTA7",
+    photos: ["/images/branches/attingal-storefront.webp"],
+    focus: "center top",
+  },
+  {
+    slug: "nedumangad",
+    town: "Nedumangad",
+    started: 2017,
+    place: "Nedumangad",
+    phone: "98477 41007",
+    tel: "+919847741007",
+    lat: 8.6037903,
+    lng: 77.0037231,
+    mapsUrl: "https://maps.app.goo.gl/gx3TrHqkf5urhBN89",
+    photos: ["/images/branches/nedumangad-1.webp"],
+    focus: "center 40%",
+  },
+  {
     slug: "parippally",
     town: "Parippally",
+    started: 2018,
     place: "Madathara Road, Parippally",
     phone: "94951 44855",
     tel: "+919495144855",
     lat: 8.8118419,
     lng: 76.7622798,
     mapsUrl: "https://maps.app.goo.gl/bkbPGCSURnwMgNXN9",
-    photos: ["/images/branches/parippally-1.webp", "/images/branches/parippally-2.webp"],
+    photos: ["/images/branches/parippally-storefront.webp"],
+    focus: "center 12%",
   },
   {
     slug: "kollam",
     town: "Kollam",
+    started: 2020,
     place: "Add Tech Weighing Systems",
     phone: "98474 73201",
     tel: "+919847473201",
@@ -126,5 +126,17 @@ export const BRANCHES: Branch[] = [
     lng: 76.5920987,
     mapsUrl: "https://maps.app.goo.gl/8EwnUWy2sCejU6Nt7",
     photos: ["/images/branches/kollam-2.webp", "/images/branches/kollam-1.webp"],
+  },
+  {
+    slug: "chalai",
+    town: "Chalai",
+    started: 2023,
+    place: "Chalai, Thiruvananthapuram",
+    phone: "97475 41007",
+    tel: "+919747541007",
+    lat: 8.482361793518066,
+    lng: 76.95115661621094,
+    mapsUrl: "https://www.google.com/maps?q=8.482361793518066,76.95115661621094&z=17&hl=en",
+    photos: ["/images/branches/chalai-storefront.webp"],
   },
 ];

@@ -8,6 +8,7 @@ import Footer from "@/components/layout/Footer";
 import PageHero from "@/components/layout/PageHero";
 import Reveal from "@/components/motion/Reveal";
 import CountUp from "@/components/motion/CountUp";
+import { categoryHref } from "@/lib/category-urls";
 import { ADDRESS, BRANCHES, MAP_EMBED, MAPS_URL } from "@/lib/contact";
 
 export const metadata: Metadata = {
@@ -21,25 +22,25 @@ const segments = [
     icon: Scale,
     title: "Weighing solutions",
     text: "Accurate, reliable weighing scales for commercial, institutional, healthcare and public-sector use.",
-    href: "/products?cat=weighing",
+    href: categoryHref("weighing"),
   },
   {
     icon: Receipt,
     title: "Billing solutions",
     text: "Practical billing systems with software that speed up checkout, invoicing and daily transactions.",
-    href: "/products?cat=billing-solutions",
+    href: categoryHref("billing-solutions"),
   },
   {
     icon: Banknote,
     title: "Currency counting machines",
     text: "Efficient currency counters for smooth, accurate cash handling.",
-    href: "/products?cat=counting",
+    href: categoryHref("counting"),
   },
   {
     icon: Package,
     title: "Packaging solutions",
     text: "Dependable packaging machines that protect goods and make handling faster.",
-    href: "/products?cat=sealing",
+    href: categoryHref("sealing"),
   },
 ];
 
@@ -74,7 +75,6 @@ const milestones = [
   { year: "2002", text: "Added currency counting machines." },
   { year: "2003", text: "Became a dealer for Essae Teraoka." },
   { year: "2005", text: "Added billing solutions." },
-  { year: "2007", text: "Expanded to four branches." },
   { year: "2011", text: "Launched our own brand, ATL Casio, with legal metrology approval for 12 weighing scale models." },
   { year: "2012", text: "Launched the POS division and touch screen billing solutions." },
   { year: "2015", text: "Added packing solutions." },
@@ -344,6 +344,7 @@ export default function AboutPage() {
                     >
                       {s.town}
                     </Link>
+                    <span className="mt-0.5 block text-sm text-primary">Started in {s.started}</span>
                     <a
                       href={`tel:${s.tel}`}
                       className="mt-1 block tabular-nums text-muted-foreground transition-colors hover:text-primary"
