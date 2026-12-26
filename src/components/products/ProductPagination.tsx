@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { productsHref } from "@/lib/category-urls";
 
 // Page numbers to show: always first, last, and the current page's neighbours.
 function pageList(current: number, total: number): (number | "gap")[] {
@@ -16,19 +17,19 @@ function pageList(current: number, total: number): (number | "gap")[] {
 export function ProductPagination({
   currentPage,
   totalPages,
-  query,
+  filters,
 }: {
   currentPage: number;
   totalPages: number;
-  query: Record<string, string>;
+  filters: Record<string, string>;
 }) {
   if (totalPages <= 1) return null;
 
   const href = (page: number) => {
-    const params = new URLSearchParams(query);
+    const params = new URLSearchParams(filters);
     if (page > 1) params.set("page", String(page));
-    const qs = params.toString();
-    return qs ? `/products?${qs}` : "/products";
+    else params.delete("page");
+    return productsHref(params);
   };
 
   const base = "inline-flex items-center justify-center h-10 min-w-10 rounded-lg text-sm font-semibold transition-colors";

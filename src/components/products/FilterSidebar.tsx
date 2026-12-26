@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { ChevronRight } from "lucide-react";
-import { useSearchParams } from "next/navigation";
 import { useFilterState, countActiveFilters } from "./FilterProvider";
 import { FilterSection } from "./FilterSection";
 import { GenericAttributeFilter } from "./GenericAttributeFilter";
@@ -26,13 +25,12 @@ export function FilterSidebar({
   /** Without the card frame and header (used inside the phone drawer). */
   bare?: boolean;
 }) {
-  const { getParam, setParams, clearFilters } = useFilterState();
-  const searchParams = useSearchParams();
+  const { filters, getParam, setParams, clearFilters } = useFilterState();
 
   const currentCat = getParam("cat");
   const currentSub = getParam("sub");
   const currentChild = getParam("child");
-  const activeFilters = countActiveFilters(new URLSearchParams(searchParams.toString()));
+  const activeFilters = countActiveFilters(filters);
 
   const [expandedL1, setExpandedL1] = useState<string | null>(currentCat);
   const [expandedL2, setExpandedL2] = useState<string | null>(currentSub);

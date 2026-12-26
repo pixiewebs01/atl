@@ -7,6 +7,7 @@ import Magnetic from "@/components/motion/Magnetic";
 import HeroBackground from "./HeroBackground";
 import { getCategoryTree } from "@/lib/category-tree";
 import { categoryImages } from "@/lib/category-images";
+import { categoryHref } from "@/lib/category-urls";
 import CategoryPhotos from "@/components/products/CategoryPhotos";
 import { iconFor } from "@/lib/product-icon";
 
@@ -95,7 +96,7 @@ export default async function Hero() {
               {[...half, ...half].map((r, i) => (
                 <li key={`${r.slug}-${i}`} aria-hidden={i >= ranges.length || undefined} className="pr-4">
                   <Link
-                    href={`/products?cat=${r.slug}`}
+                    href={categoryHref(r.slug)}
                     tabIndex={i >= ranges.length ? -1 : undefined}
                     className="group relative block h-[200px] w-[260px] overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] sm:h-[230px] sm:w-[300px]"
                   >

@@ -29,7 +29,8 @@ export function SearchFilter() {
     if (value.trim()) params.set("q", value.trim());
     else params.delete("q");
     params.delete("page");
-    router.push(`?${params.toString()}`, { scroll: false });
+    const qs = params.toString();
+    router.push(`${window.location.pathname}${qs ? `?${qs}` : ""}`, { scroll: false });
   }
 
   function onChange(e: React.ChangeEvent<HTMLInputElement>) {

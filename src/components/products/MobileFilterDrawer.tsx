@@ -3,21 +3,30 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { SlidersHorizontal, X } from "lucide-react";
-import { useSearchParams } from "next/navigation";
 import { useFilterState, countActiveFilters } from "./FilterProvider";
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
 
+// Choosing a category opens another page, which builds a new drawer. This lets the new one start
+// open when the old one was, so a visitor can keep choosing filters.
+let drawerIsOpen = false;
+
 // Phone and tablet filters: a button in the toolbar opens a full-height drawer.
 export function MobileFilterDrawer({ children, resultCount }: { children: React.ReactNode; resultCount: number }) {
-  const [isOpen, setIsOpen] = useState(false);
-  const searchParams = useSearchParams();
-  const { clearFilters } = useFilterState();
+  const [isOpen, setIsOpen] = useState(() => drawerIsOpen);
+  const { filters, clearFilters } = useFilterState();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
-  const activeCount = countActiveFilters(new URLSearchParams(searchParams.toString()));
+  const activeCount = countActiveFilters(filters);
+
+  useEffect(() => {
+    drawerIsOpen = isOpen;
+    return () => {
+      drawerIsOpen = false;
+    };
+  }, [isOpen]);
 
   // While open: lock page scroll, move focus in and keep Tab inside, close on Escape or when the
   // screen becomes wide enough for the sidebar (e.g. a tablet rotated to landscape).

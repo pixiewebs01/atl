@@ -6,8 +6,12 @@ import "./globals.css";
 import FloatingWhatsApp from "@/components/layout/FloatingWhatsApp";
 import { CategoryProvider } from "@/components/layout/CategoryProvider";
 import { getCategoryTree } from "@/lib/category-tree";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  // Each page names its own address on the main site as the one Google should list.
+  alternates: { canonical: "./" },
   title: "Accurate Trade Links (ATL) | Enterprise Solutions",
   description: "Precision Weighing, Billing & Industrial Automation Solutions. Trusted by businesses, industries, laboratories, healthcare institutions and government organizations.",
 };

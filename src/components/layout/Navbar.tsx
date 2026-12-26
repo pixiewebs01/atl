@@ -12,6 +12,7 @@ import {
 import { findCategory, type CategoryNode } from "@/lib/category-data";
 import { useCategories } from "./CategoryProvider";
 import { categoryImage } from "@/lib/category-images";
+import { categoryHref, isCategoryPath } from "@/lib/category-urls";
 import { PHONE_NUMBER, PHONE_DISPLAY, whatsappLink } from "@/lib/contact";
 import { isDarkBehind } from "@/lib/backdrop";
 
@@ -26,10 +27,10 @@ function toMenu(tree: CategoryNode[]): MenuCategory[] {
   return tree.map((cat) => ({
     label: cat.title,
     slug: cat.slug,
-    href: `/products?cat=${cat.slug}`,
+    href: categoryHref(cat.slug),
     items: (cat.children || []).map((child) => ({
       label: child.title,
-      href: `/products?cat=${cat.slug}&sub=${child.slug}`,
+      href: categoryHref(cat.slug, child.slug),
     })),
   }));
 }
@@ -66,11 +67,11 @@ const LINKS: { label: string; href: string; mega?: boolean }[] = [
 
 // Search shortcuts; one is hidden if its category (`slug`) isn't in WordPress.
 const POPULAR = [
-  { label: "Retail scales", slug: "retail-scales", href: "/products?cat=weighing&sub=retail-scales" },
-  { label: "Billing machines", slug: "billing-solutions", href: "/products?cat=billing-solutions" },
-  { label: "Band sealers", slug: "band-sealing", href: "/products?cat=sealing&sub=band-sealing" },
-  { label: "Jewellery scales", slug: "jewellery-scale", href: "/products?cat=weighing&sub=jewellery-scale" },
-  { label: "Currency counters", slug: "counting", href: "/products?cat=counting" },
+  { label: "Retail scales", slug: "retail-scales", href: categoryHref("weighing", "retail-scales") },
+  { label: "Billing machines", slug: "billing-solutions", href: categoryHref("billing-solutions") },
+  { label: "Band sealers", slug: "band-sealing", href: categoryHref("sealing", "band-sealing") },
+  { label: "Jewellery scales", slug: "jewellery-scale", href: categoryHref("weighing", "jewellery-scale") },
+  { label: "Currency counters", slug: "counting", href: categoryHref("counting") },
 ];
 
 // Pages that open with a dark hero: the nav stays transparent over it until you scroll.
@@ -128,7 +129,8 @@ export default function Navbar() {
     };
   }, [overlayOpen, productsOpen, mobileOpen]);
 
-  const isHeroPage = HERO_PAGES.includes(pathname) || pathname.startsWith("/blog/");
+  const isCategoryPage = isCategoryPath(categories, pathname);
+  const isHeroPage = HERO_PAGES.includes(pathname) || pathname.startsWith("/blog/") || isCategoryPage;
   // Three looks: transparent over a dark hero, a full white bar at the top of other pages,
   // and a floating frosted pill once the page scrolls. The open mobile menu forces dark.
   const floating = isScrolled && !mobileOpen;
@@ -167,7 +169,8 @@ export default function Navbar() {
   }, [floating, pathname]);
   const nameLight = floating ? nameOnDark : dark;
 
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const isActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname.startsWith(href) || (href === "/products" && isCategoryPage);
 
   const openMega = () => {
     if (closeTimer.current) clearTimeout(closeTimer.current);

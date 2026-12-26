@@ -1,14 +1,12 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
 import { useFilterState } from "./FilterProvider";
 import { X } from "lucide-react";
 import { WooAttribute } from "@/lib/woocommerce-attributes";
 import { formatINR } from "@/lib/product-utils";
 
 export function ActiveFiltersGrouped({ attributes, categoryLabel }: { attributes: WooAttribute[]; categoryLabel?: string | null }) {
-  const searchParams = useSearchParams();
-  const { removeParam, setParams, toggleMultiParam, clearAll } = useFilterState();
+  const { filters: searchParams, removeParam, setParams, toggleMultiParam, clearAll } = useFilterState();
 
   // Determine active filters
   const activeCat = searchParams.get("cat");

@@ -1,9 +1,12 @@
 "use client";
 
-import { createContext, useContext, ReactNode, useCallback } from "react";
+import { createContext, useContext, ReactNode, useCallback, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { productsHref } from "@/lib/category-urls";
 
 interface FilterContextType {
+  /** Every filter in use: the query, plus the category from the address as `cat`, `sub` and `child`. */
+  filters: URLSearchParams;
   setParam: (key: string, value: string) => void;
   setParams: (updates: Record<string, string | null>) => void;
   removeParam: (key: string) => void;
@@ -18,15 +21,29 @@ interface FilterContextType {
 
 const FilterContext = createContext<FilterContextType | null>(null);
 
-export function FilterProvider({ children }: { children: ReactNode }) {
+export function FilterProvider({
+  category: { cat, sub, child },
+  children,
+}: {
+  category: { cat?: string; sub?: string; child?: string };
+  children: ReactNode;
+}) {
   const router = useRouter();
-  const searchParams = useSearchParams();
+  const query = useSearchParams();
+  const searchParams = useMemo(() => {
+    const params = new URLSearchParams(query.toString());
+    Object.entries({ cat, sub, child }).forEach(([key, slug]) => {
+      if (slug) params.set(key, slug);
+      else params.delete(key);
+    });
+    return params;
+  }, [query, cat, sub, child]);
 
   const updateUrl = useCallback((params: URLSearchParams) => {
     // Any filter/sort change starts again from the first page of results.
     params.delete("page");
     // We use scroll: false to prevent jumping to the top of the page on filter click
-    router.push(`?${params.toString()}`, { scroll: false });
+    router.push(productsHref(params), { scroll: false });
   }, [router]);
 
   const setParam = useCallback((key: string, value: string) => {
@@ -106,6 +123,7 @@ export function FilterProvider({ children }: { children: ReactNode }) {
   return (
     <FilterContext.Provider
       value={{
+        filters: searchParams,
         setParam,
         setParams,
         removeParam,

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
@@ -5,6 +6,7 @@ import ProductDetailClient, { type RelatedProduct } from "./ProductDetailClient"
 import { fetchWooCommerce } from "@/lib/woocommerce";
 import { decodeEntities } from "@/lib/html";
 import { getPriceNote, getPricing } from "@/lib/product-utils";
+import { withCatalogueLinks } from "@/lib/catalogue-links";
 import { getProductDownloads, stripDescriptionFiles } from "@/lib/product-downloads";
 import { getWooCommerceCategories } from "@/lib/woocommerce-categories";
 import { getDescendantSlugs } from "@/lib/category-data";
@@ -58,6 +60,20 @@ async function inWeighingScales(product: any): Promise<boolean> {
   const categories = await getWooCommerceCategories();
   const weighing = new Set(WEIGHING_ROOTS.flatMap((root) => [root, ...getDescendantSlugs(categories, root)]));
   return slugs.some((s) => weighing.has(s));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  if (!/^\d+$/.test(id)) return {};
+  // Same request as the page below, so it's only made once.
+  const product = await fetchWooCommerce(`products/${id}`).catch(() => null);
+  if (!product?.name) return {};
+  const name = decodeEntities(product.name);
+  const category = decodeEntities(product.categories?.[0]?.name);
+  return {
+    title: `${name} | Accurate Trade Links`,
+    description: `${name}${category ? ` (${category})` : ""}: price, specifications and enquiry. Supplied, installed and serviced by Accurate Trade Links, Kerala.`,
+  };
 }
 
 export default async function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -115,7 +131,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         }}
         variations={variations}
         related={related}
-        downloads={downloads}
+        downloads={withCatalogueLinks(product, downloads)}
         isWeighingScale={isWeighingScale}
       />
       <Footer />

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { getCategoryTree } from "@/lib/category-tree";
 import { categoryImages } from "@/lib/category-images";
+import { categoryHref } from "@/lib/category-urls";
 import CategoryPhotos from "@/components/products/CategoryPhotos";
 import { iconFor } from "@/lib/product-icon";
 import SectionHeader from "./SectionHeader";
@@ -47,7 +48,7 @@ export default async function Categories() {
             return (
               <Reveal as="li" key={cat.slug} delay={(i % 4) * 0.06} className={tileClass(i, ranges.length)}>
                 <SpotlightCard className="h-full rounded-2xl bg-secondary" color="rgba(255,255,255,0.14)">
-                  <Link href={`/products?cat=${cat.slug}`} className="group relative block h-full">
+                  <Link href={categoryHref(cat.slug)} className="group relative block h-full">
                     {cat.images.length > 0 ? (
                       <CategoryPhotos
                         images={cat.images}

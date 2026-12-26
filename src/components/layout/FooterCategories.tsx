@@ -2,6 +2,7 @@
 
 import RollLink from "@/components/motion/RollLink";
 import { useCategories } from "./CategoryProvider";
+import { categoryHref } from "@/lib/category-urls";
 
 // The footer's "Products" links: the main WordPress categories.
 export default function FooterCategories() {
@@ -10,7 +11,7 @@ export default function FooterCategories() {
     <ul className="mt-4 space-y-2.5 text-[15px] text-white/75">
       {categories.map((c) => (
         <li key={c.slug}>
-          <RollLink href={`/products?cat=${c.slug}`}>{c.title}</RollLink>
+          <RollLink href={categoryHref(c.slug)}>{c.title}</RollLink>
         </li>
       ))}
       <li>

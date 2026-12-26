@@ -5,6 +5,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import PageHero from "@/components/layout/PageHero";
 import Reveal from "@/components/motion/Reveal";
+import { categoryHref } from "@/lib/category-urls";
 
 export const metadata: Metadata = {
   title: "Industries | Accurate Trade Links",
@@ -19,7 +20,7 @@ const industries = [
     desc: "Complete solutions for modern retail: from weighing and billing to labelling and packaging.",
     challenges: ["Manual billing errors", "Inventory inaccuracies", "Slow checkout processes"],
     solutions: ["Android POS billing terminals", "Barcode scanners & printers", "Retail scales with price display"],
-    href: "/products?cat=billing-solutions",
+    href: categoryHref("billing-solutions"),
   },
   {
     name: "Healthcare & labs",
@@ -27,7 +28,7 @@ const industries = [
     desc: "Precision instruments for hospitals, clinics, and diagnostic laboratories.",
     challenges: ["Dosage accuracy", "Equipment compliance", "Regulatory requirements"],
     solutions: ["Personal weighing scales", "Analytical laboratory balances", "OIML-certified instruments"],
-    href: "/products?cat=weighing&sub=lab-analytical-scales",
+    href: categoryHref("weighing", "lab-analytical-scales"),
   },
   {
     name: "Manufacturing",
@@ -35,7 +36,7 @@ const industries = [
     desc: "Industrial automation, packaging, and quality control solutions for manufacturing plants.",
     challenges: ["Production accuracy", "Packaging efficiency", "Quality audits"],
     solutions: ["Industrial platform scales", "Automatic packing machines", "Inkjet batch coders"],
-    href: "/products?cat=weighing-scale&sub=industrial-scales",
+    href: categoryHref("weighing", "industrial-scales"),
   },
   {
     name: "Logistics & warehousing",
@@ -43,7 +44,7 @@ const industries = [
     desc: "Speed up operations with integrated weighing, barcode, and label printing systems.",
     challenges: ["Shipping weight accuracy", "Inventory management", "Label compliance"],
     solutions: ["Platform & hanging scales", "Zebra label printers", "Honeywell barcode scanners"],
-    href: "/products?cat=weighing-scale&sub=platform-scales",
+    href: categoryHref("weighing", "platform-scales"),
   },
   {
     name: "Food processing",
@@ -51,7 +52,7 @@ const industries = [
     desc: "Hygienic, stainless-steel weighing and packaging machinery for food-grade environments.",
     challenges: ["Contamination risks", "Portion accuracy", "Regulatory compliance"],
     solutions: ["Stainless steel platform scales", "Vacuum & band sealers", "Automatic filling machines"],
-    href: "/products?cat=sealing",
+    href: categoryHref("sealing"),
   },
   {
     name: "Jewellery",
@@ -59,7 +60,7 @@ const industries = [
     desc: "Precision micro-weighing, gold purity analysis, and secure locker solutions.",
     challenges: ["Carat accuracy", "Metal purity verification", "Asset security"],
     solutions: ["Jewellery & carat scales", "Gold purity analyser", "Security locker systems"],
-    href: "/products?cat=weighing-scale&sub=jewellary-scale",
+    href: categoryHref("weighing", "jewellery-scale"),
   },
 ];
 

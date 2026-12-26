@@ -24,7 +24,9 @@ import {
   Wrench,
   type LucideIcon,
 } from "lucide-react";
+import { categoryHrefIn } from "@/lib/category-urls";
 import { decodeEntities } from "@/lib/html";
+import { useCategories } from "@/components/layout/CategoryProvider";
 import { PHONE_DISPLAY, PHONE_NUMBER, whatsappLink } from "@/lib/contact";
 import { formatINR, getPriceNote, getPricing, gstLabel, sortOptions, type PriceNote } from "@/lib/product-utils";
 import { iconFor } from "@/lib/product-icon";
@@ -122,8 +124,13 @@ export default function ProductDetailClient({
 
   const name = decodeEntities(product.name);
   const sku: string | undefined = product.sku || undefined;
+  const categories = useCategories();
   const category = product.categories?.[0]
-    ? { name: decodeEntities(product.categories[0].name), slug: product.categories[0].slug as string }
+    ? {
+        name: decodeEntities(product.categories[0].name),
+        slug: product.categories[0].slug as string,
+        href: categoryHrefIn(categories, product.categories[0].slug),
+      }
     : null;
   const CategoryIcon = iconFor(`${category?.name ?? ""} ${category?.slug ?? ""} ${name}`);
 
@@ -249,7 +256,7 @@ export default function ProductDetailClient({
               <>
                 <li aria-hidden><ChevronRight className="w-3.5 h-3.5" /></li>
                 <li>
-                  <Link href={`/products?cat=${category.slug}`} className="hover:text-primary transition-colors">
+                  <Link href={category.href} className="hover:text-primary transition-colors">
                     {category.name}
                   </Link>
                 </li>
@@ -303,7 +310,7 @@ export default function ProductDetailClient({
               )}
               {brand && category && <span aria-hidden className="w-1 h-1 rounded-full bg-border" />}
               {category && (
-                <Link href={`/products?cat=${category.slug}`} className="hover:text-primary transition-colors">
+                <Link href={category.href} className="hover:text-primary transition-colors">
                   {category.name}
                 </Link>
               )}
@@ -605,7 +612,7 @@ export default function ProductDetailClient({
               <h2 className="font-heading text-2xl font-extrabold tracking-tight text-foreground">Similar products</h2>
               {category && (
                 <Link
-                  href={`/products?cat=${category.slug}`}
+                  href={category.href}
                   className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:gap-2 transition-all"
                 >
                   View all <ArrowRight className="w-4 h-4" />

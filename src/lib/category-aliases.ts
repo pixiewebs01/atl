@@ -1,8 +1,14 @@
 // Different spellings of the same category's slug, the one WordPress uses now first.
 // They only keep old links, range photos and the display order working when a category is
 // renamed or recreated. They never add a category: the site shows what exists in WordPress.
+// The main categories also list their page address (see category-urls.ts).
 const ALIASES: string[][] = [
-  ["weighing", "weighing-scale"],
+  ["weighing", "weighing-scale", "weighing-scales"],
+  ["billing-solutions", "billing-machines"],
+  ["counting", "counting-machines"],
+  ["sealing", "sealing-machines"],
+  ["labelling", "labelling-machines"],
+  ["filling", "filling-machines"],
   ["jewellery-scale", "jewellary-scale", "jewellery-scales"],
   ["personal-weighing", "personnel-kitchen", "personal-kitchen"],
   ["lab-analytical-scales", "lab-amalytical-scales"],
