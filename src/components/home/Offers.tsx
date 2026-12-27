@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import Marquee from "@/components/motion/Marquee";
+import OffersRow from "@/components/home/OffersRow";
 import { fetchAllWooCommerce } from "@/lib/woocommerce";
 import { offerTagId } from "@/lib/offers";
 import { decodeEntities } from "@/lib/html";
@@ -45,7 +46,7 @@ async function getOffers(): Promise<Offer[]> {
 }
 
 // With at least this many offers they glide sideways; fewer would show the same card twice on a wide
-// screen, so they sit still in a row instead (swipeable on phones). Each product shows once.
+// screen, so they sit still in a row instead, with buttons to move it (swipeable on phones). Each product shows once.
 const MOVING_FROM = 6;
 
 // Offers under the hero. Hidden when no product is tagged "Offer" or WordPress can't be reached.
@@ -80,13 +81,13 @@ export default async function Offers() {
         </Marquee>
       ) : (
         <div className="container mx-auto">
-          <ul className="thin-scrollbar -mx-1 flex snap-x gap-4 overflow-x-auto px-1 pb-2">
+          <OffersRow>
             {offers.map((o) => (
               <li key={o.id} className="w-[220px] sm:w-[250px] shrink-0 snap-start">
                 <OfferCard offer={o} />
               </li>
             ))}
-          </ul>
+          </OffersRow>
         </div>
       )}
     </section>
