@@ -6,6 +6,7 @@ import { iconFor } from "@/lib/product-icon";
 
 export interface MappedProduct {
   id: number;
+  href: string;
   name: string;
   category: string;
   sub: string;
@@ -54,7 +55,7 @@ export function ProductGrid({ products }: { products: MappedProduct[] }) {
         return (
           <li key={product.id}>
             <Link
-              href={`/products/${product.id}`}
+              href={product.href}
               className="group flex h-full flex-col rounded-2xl bg-white p-2 sm:p-2.5 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_-20px_rgba(18,26,43,0.25)]"
             >
               <div className="relative aspect-square overflow-hidden rounded-xl bg-muted/60">

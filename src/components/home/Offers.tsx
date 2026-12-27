@@ -4,11 +4,12 @@ import Marquee from "@/components/motion/Marquee";
 import { fetchAllWooCommerce } from "@/lib/woocommerce";
 import { offerTagId } from "@/lib/offers";
 import { decodeEntities } from "@/lib/html";
+import { productHref } from "@/lib/product-urls";
 import { formatINR, getPriceNote, getPricing, gstLabel } from "@/lib/product-utils";
 
-const FIELDS = "id,name,price,regular_price,price_html,images,short_description";
+const FIELDS = "id,slug,name,price,regular_price,price_html,images,short_description";
 
-type Offer = { id: number; name: string; image: string; price: number; mrp: number | null; save: number; gst: string | null };
+type Offer = { id: number; href: string; name: string; image: string; price: number; mrp: number | null; save: number; gst: string | null };
 
 function toOffer(p: any): Offer | null {
   const note = getPriceNote(p.short_description);
@@ -18,6 +19,7 @@ function toOffer(p: any): Offer | null {
   if (!image || !price || note === "request") return null;
   return {
     id: p.id,
+    href: productHref(p),
     name: decodeEntities(p.name),
     image,
     price,
@@ -94,7 +96,7 @@ export default async function Offers() {
 function OfferCard({ offer: o }: { offer: Offer }) {
   return (
     <Link
-      href={`/products/${o.id}`}
+      href={o.href}
       className="group flex h-full flex-col rounded-2xl bg-white p-2.5 transition-shadow duration-300 hover:shadow-[0_20px_40px_-20px_rgba(18,26,43,0.3)]"
     >
       <div className="relative aspect-square overflow-hidden rounded-xl bg-muted/60">

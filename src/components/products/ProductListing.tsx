@@ -11,6 +11,7 @@ import { offerTagId } from "@/lib/offers";
 import { getPriceNote, getPricing, normalizeTerm } from "@/lib/product-utils";
 import { FilterSidebar } from "./FilterSidebar";
 import { ProductGrid, MappedProduct } from "./ProductGrid";
+import { productHref } from "@/lib/product-urls";
 import { FilterProvider } from "./FilterProvider";
 import { MobileFilterDrawer } from "./MobileFilterDrawer";
 import { ActiveFiltersGrouped } from "./ActiveFiltersGrouped";
@@ -56,7 +57,7 @@ export default async function ProductListing({ filters }: { filters: Record<stri
 
   // Only the fields the listing uses: full product objects (descriptions etc.) are ~10x larger.
   let categoryMissing = false;
-  let wcQuery = "status=publish&_fields=id,name,type,price,regular_price,sale_price,price_html,short_description,images,categories,attributes";
+  let wcQuery = "status=publish&_fields=id,slug,name,type,price,regular_price,sale_price,price_html,short_description,images,categories,attributes";
   if (activeSlug) {
     const slugsToLookup = Array.from(new Set([activeSlug, ...getDescendantSlugs(wooCategories, activeSlug)]));
     const categoryIds = await resolveSlugsToIds(slugsToLookup);
@@ -99,6 +100,7 @@ export default async function ProductListing({ filters }: { filters: Record<stri
     });
     return {
       id: p.id,
+      href: productHref(p),
       name: decodeEntities(p.name),
       category: decodeEntities(p.categories?.[0]?.name) || "Uncategorized",
       sub: "Store Item",

@@ -35,6 +35,7 @@ import { WhatsAppEnquiryDialog, type EnquiryLine } from "@/components/products/W
 
 export interface RelatedProduct {
   id: number;
+  href: string;
   name: string;
   price: number | null;
   mrp: number | null;
@@ -623,7 +624,7 @@ export default function ProductDetailClient({
               {related.map((item) => (
                 <li key={item.id}>
                   <Link
-                    href={`/products/${item.id}`}
+                    href={item.href}
                     className={`group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-white transition-shadow hover:shadow-[0_16px_32px_-16px_rgba(31,41,55,0.25)] ${focusRing}`}
                   >
                     <div className="relative aspect-[4/3] border-b border-border">

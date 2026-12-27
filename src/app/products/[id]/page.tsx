@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import ProductDetailClient, { type RelatedProduct } from "./ProductDetailClient";
 import { fetchWooCommerce } from "@/lib/woocommerce";
 import { decodeEntities } from "@/lib/html";
 import { getPriceNote, getPricing } from "@/lib/product-utils";
+import { isProductName, productHref, productSegment } from "@/lib/product-urls";
 import { withCatalogueLinks } from "@/lib/catalogue-links";
 import { getProductDownloads, stripDescriptionFiles } from "@/lib/product-downloads";
 import { getWooCommerceCategories } from "@/lib/woocommerce-categories";
@@ -16,9 +17,17 @@ function extractSpecs(metaData: any[] = []) {
   return specMeta ? specMeta.value : null;
 }
 
-/** A published product, or null. The store key can also read drafts and private products, so check here. */
+/**
+ * A published product by its name in the address (WordPress slug) or its number, or null.
+ * The store key can also read drafts and private products, so check here.
+ */
 async function getPublishedProduct(id: string): Promise<any | null> {
-  const product = await fetchWooCommerce(`products/${id}`);
+  // Anything else could steer the request to another WooCommerce endpoint.
+  const byNumber = /^\d+$/.test(id);
+  if (!byNumber && !isProductName(id)) return null;
+  const product = byNumber
+    ? await fetchWooCommerce(`products/${id}`)
+    : (await fetchWooCommerce(`products?slug=${id}&status=publish`))[0];
   return product?.status === "publish" ? product : null;
 }
 
@@ -55,6 +64,7 @@ async function getRelatedProducts(product: any): Promise<RelatedProduct[]> {
       const priceNote = getPriceNote(p.short_description);
       return {
         id: p.id,
+        href: productHref(p),
         name: decodeEntities(p.name),
         ...(priceNote === "request" ? { price: null, mrp: null } : getPricing(p)),
         priceNote,
@@ -81,7 +91,6 @@ async function inWeighingScales(product: any): Promise<boolean> {
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
-  if (!/^\d+$/.test(id)) return {};
   // Same request as the page below, so it's only made once.
   const product = await getPublishedProduct(id).catch(() => null);
   if (!product?.name) return {};
@@ -95,8 +104,6 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  // Product IDs are numbers. Anything else could steer the request to another WooCommerce endpoint.
-  if (!/^\d+$/.test(id)) notFound();
 
   let product = null;
   try {
@@ -109,9 +116,12 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   // A missing or unpublished product answers with a real 404 (see not-found.tsx beside this file).
   if (!product) notFound();
 
+  // Each product has one address. Old number links, and names in capitals, forward to it.
+  if (id !== productSegment(product)) permanentRedirect(productHref(product));
+
   const variationsPromise =
     product.type === "variable" || (product.variations && product.variations.length > 0)
-      ? fetchWooCommerce(`products/${id}/variations?per_page=100`).catch((err: unknown) => {
+      ? fetchWooCommerce(`products/${product.id}/variations?per_page=100`).catch((err: unknown) => {
           console.error("Error fetching variations:", err);
           return [];
         })
